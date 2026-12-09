@@ -1,5 +1,6 @@
 ---
 name: circuit-lab
+license: MIT
 description: Design, draw, check, simulate and upload Arduino / ESP32 electronics circuits as a realistic Tinkercad-style breadboard diagram the user can edit in the browser. Use whenever the user wants to wire or connect a microcontroller (ESP32, Arduino Uno, Nano) to parts (OLED, LCD, LED, button, servo, relay, keypad, DHT22, HC-SR04, buzzer, potentiometer, breadboard), asks "how do I connect X to Y", wants a wiring diagram, a step-by-step build guide, to check a circuit for mistakes, simulate a sketch, or upload code with arduino-cli. Also triggers on Arabic requests such as كيف اشبك / وصل / توصيل / دائرة / مخطط / اردوينو / esp32 / شاشة / حساس / ارفع الكود.
 ---
 

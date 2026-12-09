@@ -97,3 +97,7 @@ examples/         ready-made circuits
 ```
 
 The server binds to `127.0.0.1` only.
+
+## License
+
+[MIT](LICENSE) © LNTR612
