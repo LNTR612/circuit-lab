@@ -2,6 +2,8 @@
 
 Circuit Lab is an [Agent Skill](https://agentskills.io/) (`SKILL.md` format). It works with any AI coding agent that supports skills, including Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode. Your agent uses it to design, draw, check, simulate and upload microcontroller circuits. Each circuit is drawn as a realistic, Tinkercad-style breadboard diagram that you can edit in the browser.
 
+![Circuit Lab editor: ESP32 wired to an SSD1306 OLED, with step-by-step build guide](docs/screenshot.png)
+
 Ask your agent something like *"How do I connect an OLED to my ESP32?"* and it builds the following for you:
 
 - A **realistic wiring diagram**: real-looking boards, parts and colour-coded wires, so you can see exactly which wire goes where.
