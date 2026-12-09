@@ -1,0 +1,142 @@
+{
+  "title": "ESP32 + OLED display",
+  "board": "esp32:esp32:esp32doit-devkit-v1",
+  "components": [
+    {
+      "id": "esp1",
+      "type": "esp32-devkit",
+      "x": 60,
+      "y": 60,
+      "rot": 0,
+      "props": {},
+      "step": 1
+    },
+    {
+      "id": "oled1",
+      "type": "oled-ssd1306",
+      "x": 260,
+      "y": 10,
+      "rot": 0,
+      "props": {
+        "text": "Hello\nESP32!"
+      },
+      "step": 1
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": "esp1.3V3",
+      "to": "oled1.VCC",
+      "color": "red",
+      "points": [
+        [
+          230,
+          250
+        ],
+        [
+          230,
+          -20
+        ],
+        [
+          310,
+          -20
+        ]
+      ],
+      "step": 2,
+      "note": "3.3V → VCC"
+    },
+    {
+      "id": "w2",
+      "from": "esp1.GND2",
+      "to": "oled1.GND",
+      "color": "black",
+      "points": [
+        [
+          220,
+          240
+        ],
+        [
+          220,
+          -10
+        ],
+        [
+          300,
+          -10
+        ]
+      ],
+      "step": 3
+    },
+    {
+      "id": "w3",
+      "from": "esp1.D21",
+      "to": "oled1.SDA",
+      "color": "blue",
+      "points": [
+        [
+          210,
+          150
+        ],
+        [
+          210,
+          -40
+        ],
+        [
+          330,
+          -40
+        ]
+      ],
+      "step": 4,
+      "note": "I2C data"
+    },
+    {
+      "id": "w4",
+      "from": "esp1.D22",
+      "to": "oled1.SCL",
+      "color": "yellow",
+      "points": [
+        [
+          200,
+          120
+        ],
+        [
+          200,
+          -30
+        ],
+        [
+          320,
+          -30
+        ]
+      ],
+      "step": 5,
+      "note": "I2C clock"
+    }
+  ],
+  "steps": [
+    {
+      "title": "The parts",
+      "text": "ESP32 DevKit and a 0.96\" SSD1306 OLED (I2C, 4 pins). Read the pin names printed on your display — the order differs between makers."
+    },
+    {
+      "title": "Power",
+      "text": "Red wire from **3V3** to **VCC**."
+    },
+    {
+      "title": "Ground",
+      "text": "Black wire from **GND** to **GND**."
+    },
+    {
+      "title": "SDA",
+      "text": "Blue wire from **D21** to **SDA**."
+    },
+    {
+      "title": "SCL",
+      "text": "Yellow wire from **D22** to **SCL**."
+    },
+    {
+      "title": "Libraries and upload",
+      "text": "Install `Adafruit SSD1306` and `Adafruit GFX Library`, press **✔ Verify**, then **⬆ Upload**. If the screen stays blank, try address `0x3D` instead of `0x3C`."
+    }
+  ],
+  "code": "#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);  // SDA, SCL\n  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {\n    Serial.println(\"OLED not found\");\n    while (true) delay(10);\n  }\n  display.clearDisplay();\n  display.setTextSize(2);\n  display.setTextColor(SSD1306_WHITE);\n  display.setCursor(0, 0);\n  display.println(\"Hello\");\n  display.println(\"ESP32!\");\n  display.display();\n}\n\nvoid loop() {}\n"
+}

@@ -1,0 +1,171 @@
+{
+  "title": "Button lights an LED (Uno)",
+  "board": "arduino:avr:uno",
+  "components": [
+    {
+      "id": "uno1",
+      "type": "arduino-uno",
+      "x": 40,
+      "y": 60,
+      "rot": 0,
+      "props": {}
+    },
+    {
+      "id": "bb1",
+      "type": "breadboard",
+      "x": 360,
+      "y": 120,
+      "rot": 0,
+      "props": {},
+      "step": 1
+    },
+    {
+      "id": "led1",
+      "type": "led",
+      "x": 530,
+      "y": 160,
+      "rot": 0,
+      "props": {
+        "color": "red"
+      },
+      "step": 2
+    },
+    {
+      "id": "r1",
+      "type": "resistor",
+      "x": 540,
+      "y": 190,
+      "rot": 0,
+      "props": {
+        "ohms": 220
+      },
+      "step": 3
+    },
+    {
+      "id": "btn1",
+      "type": "button",
+      "x": 440,
+      "y": 200,
+      "rot": 0,
+      "props": {},
+      "step": 6
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": "uno1.D13",
+      "to": "bb1.a22",
+      "color": "orange",
+      "points": [
+        [
+          154,
+          25
+        ],
+        [
+          585,
+          25
+        ]
+      ],
+      "step": 4
+    },
+    {
+      "id": "w2",
+      "from": "uno1.GND2",
+      "to": "bb1.B-1",
+      "color": "black",
+      "points": [
+        [
+          210,
+          325
+        ],
+        [
+          375,
+          325
+        ]
+      ],
+      "step": 5
+    },
+    {
+      "id": "w3",
+      "from": "bb1.T-29",
+      "to": "bb1.B-29",
+      "color": "black",
+      "points": [
+        [
+          695,
+          145
+        ],
+        [
+          695,
+          305
+        ]
+      ],
+      "step": 5
+    },
+    {
+      "id": "w4",
+      "from": "bb1.a17",
+      "to": "bb1.T-17",
+      "color": "black",
+      "points": [],
+      "step": 5
+    },
+    {
+      "id": "w5",
+      "from": "uno1.D2",
+      "to": "bb1.a10",
+      "color": "green",
+      "points": [
+        [
+          270,
+          40
+        ],
+        [
+          465,
+          40
+        ]
+      ],
+      "step": 6
+    },
+    {
+      "id": "w6",
+      "from": "bb1.j8",
+      "to": "bb1.B-8",
+      "color": "black",
+      "points": [],
+      "step": 6
+    }
+  ],
+  "steps": [
+    {
+      "title": "Set up the breadboard",
+      "text": "Place the breadboard next to the Arduino. In each column, holes **a–e** are connected together, and so are **f–j**. The blue (−) line is the ground rail."
+    },
+    {
+      "title": "Insert the LED",
+      "text": "Short leg (−, cathode) in `e17`, long leg (+, anode) in `e18`."
+    },
+    {
+      "title": "220Ω resistor",
+      "text": "From `d18` to `d22`. It limits the current so the LED doesn't burn out."
+    },
+    {
+      "title": "Signal wire",
+      "text": "Orange wire from Arduino pin **13** to `a22`."
+    },
+    {
+      "title": "Ground (GND)",
+      "text": "Black wire from **GND** to the bottom (−) rail, a wire joining the top and bottom (−) rails, and a short wire from `a17` (LED short leg) to the top (−) rail."
+    },
+    {
+      "title": "The button",
+      "text": "Seat the button across the centre gap (legs in `e8/e10` and `f8/f10`). Green wire from **D2** to `a10`, black wire from `j8` to (−). The code uses `INPUT_PULLUP`, so no resistor is needed for the button."
+    },
+    {
+      "title": "Run it",
+      "text": "Press **▶ Simulate**, then click the button: the LED lights up and the Serial Monitor prints **Pressed**."
+    }
+  ],
+  "code": "const int LED_PIN = 13;\nconst int BTN_PIN = 2;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  pinMode(BTN_PIN, INPUT_PULLUP);  // pressed = LOW\n  Serial.begin(9600);\n  Serial.println(\"Ready! Press the button\");\n}\n\nvoid loop() {\n  static bool last = false;\n  bool pressed = digitalRead(BTN_PIN) == LOW;\n  digitalWrite(LED_PIN, pressed ? HIGH : LOW);\n  if (pressed != last) {\n    Serial.println(pressed ? \"Pressed\" : \"Released\");\n    last = pressed;\n  }\n}\n"
+}
