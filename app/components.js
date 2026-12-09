@@ -243,8 +243,8 @@
         for (const pn of this.pins) s += txt(pn.x < 60 ? 17 : 103, pn.y, pn.label, { size: 5, anchor: pn.x < 60 ? 'start' : 'end', fill: '#f2f2f2' });
         s += `<g filter="url(#cl-soft)"><rect x="34" y="112" width="20" height="13" fill="url(#cl-black)"/><rect x="36" y="107" width="16" height="5" fill="url(#cl-metal)"/></g>` + txt(44, 118.5, 'AMS1117', { size: 3, fill: '#999' });
         s += qfn(72, 148, 16, 0, 'CP2102');
-        s += smd(60, 114, 8, 4) + smd(60, 120, 8, 4, '#5b4a35') + smdV(30, 135, 4, 8) + smdV(36, 135, 4, 8, '#6d5a3c') + smd(42, 160, 8, 4) + smd(84, 168, 8, 4, '#5b4a35');
-        for (const [x, l] of [[30, 'EN'], [90, 'BOOT']]) s += `<g filter="url(#cl-soft)"><rect x="${x - 8.5}" y="177" width="17" height="13" rx="1.2" fill="url(#cl-metal)" stroke="#6d747b" stroke-width=".5"/><circle cx="${x}" cy="183.5" r="4" fill="url(#cl-cap)"/></g>` + txt(x, 171, l, { size: 4.5 });
+        s += smd(60, 114, 8, 4) + smd(60, 120, 8, 4, '#5b4a35') + smdV(30, 135, 4, 8) + smdV(36, 135, 4, 8, '#6d5a3c') + smd(42, 160, 8, 4) + smd(48, 150, 8, 4, '#5b4a35');
+        for (const [x, l] of [[43, 'EN'], [77, 'BOOT']]) s += `<g filter="url(#cl-soft)"><rect x="${x - 8.5}" y="177" width="17" height="13" rx="1.2" fill="url(#cl-metal)" stroke="#6d747b" stroke-width=".5"/><circle cx="${x}" cy="183.5" r="4" fill="url(#cl-cap)"/></g>` + txt(x, 171, l, { size: 4.5 });
         s += `<g filter="url(#cl-soft)"><rect x="44" y="195" width="32" height="17" rx="2" fill="url(#cl-metal)" stroke="#6d747b" stroke-width=".6"/><rect x="48" y="199" width="24" height="5" rx="1" fill="#3a3f45"/></g>`;
         s += smdLed(40, 163, st.power, '#ff3b3b', '') + smdLed(73, 163, st.D2, '#3fa9ff', '');
         return s;
