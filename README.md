@@ -100,4 +100,4 @@ The server binds to `127.0.0.1` only.
 
 ## License
 
-[MIT](LICENSE) © LNTR612
+[MIT](LICENSE) © LNTR612 - Abdullah AL-humaidi
