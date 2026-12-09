@@ -10,6 +10,7 @@
   lab.py upload <dir> --port P [--fqbn F]                  compile + upload to the board
   lab.py ports                                             connected boards (arduino-cli board list)
   lab.py export <dir> [-o file.html]                       single standalone HTML (view/edit, no compile)
+  lab.py part <type>|all [-o preview.svg]                  validate a part definition (+ preview SVG of one part)
 """
 import argparse, json, os, re, shutil, subprocess, sys, threading, time, webbrowser
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -25,7 +26,7 @@ LIBS = {  # header -> Arduino library registry name
     "Adafruit_SSD1306.h": "Adafruit SSD1306", "Adafruit_GFX.h": "Adafruit GFX Library", "LiquidCrystal_I2C.h": "LiquidCrystal I2C",
     "DHT.h": "DHT sensor library", "Adafruit_Sensor.h": "Adafruit Unified Sensor", "Keypad.h": "Keypad", "Servo.h": "Servo",
     "ESP32Servo.h": "ESP32Servo", "U8g2lib.h": "U8g2", "NewPing.h": "NewPing", "Adafruit_SH110X.h": "Adafruit SH110X",
-    "OneWire.h": "OneWire", "DallasTemperature.h": "DallasTemperature", "PubSubClient.h": "PubSubClient", "ArduinoJson.h": "ArduinoJson",
+    "OneWire.h": "OneWire", "Adafruit_MPU6050.h": "Adafruit MPU6050", "DallasTemperature.h": "DallasTemperature", "PubSubClient.h": "PubSubClient", "ArduinoJson.h": "ArduinoJson",
 }
 
 
@@ -267,7 +268,7 @@ def cmd_ports(a):
 def cmd_export(a):
     data = load(a.dir) or sys.exit("no circuit.json")
     html = (APP / "index.html").read_text(encoding="utf-8")
-    for name in ["components.js", "rules.js", "sim.js", "editor.js"]:
+    for name in ["components.js", "parts-extra.js", "rules.js", "sim.js", "editor.js"]:
         js = (APP / name).read_text(encoding="utf-8").replace("</script", "<\\/script")
         html = html.replace(f'<script src="{name}"></script>', f"<script>\n{js}\n</script>")
     html = html.replace('<link rel="stylesheet" href="style.css">', "<style>\n" + (APP / "style.css").read_text(encoding="utf-8") + "\n</style>")
@@ -277,6 +278,13 @@ def cmd_export(a):
     out = Path(a.o) if a.o else circuit_path(a.dir).parent / "circuit.html"
     out.write_text(html, encoding="utf-8")
     print(f"wrote {out}")
+
+
+def cmd_part(a):
+    args = ["--part", "--all" if a.type == "all" else a.type]
+    if a.type != "all":
+        args += ["--svg", str(Path(a.o or f"{a.type}-preview.svg").resolve())]
+    sys.exit(node_check(args))
 
 
 def main():
@@ -290,6 +298,7 @@ def main():
     x = s.add_parser("compile"); x.add_argument("dir"); x.add_argument("--fqbn"); x.set_defaults(f=cmd_compile)
     x = s.add_parser("upload"); x.add_argument("dir"); x.add_argument("--port", required=True); x.add_argument("--fqbn"); x.set_defaults(f=cmd_upload)
     x = s.add_parser("ports"); x.set_defaults(f=cmd_ports)
+    x = s.add_parser("part"); x.add_argument("type"); x.add_argument("-o"); x.set_defaults(f=cmd_part)
     x = s.add_parser("export"); x.add_argument("dir"); x.add_argument("-o"); x.set_defaults(f=cmd_export)
     a = p.parse_args()
     a.f(a)

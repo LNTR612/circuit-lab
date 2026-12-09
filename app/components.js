@@ -13,8 +13,10 @@
  */
 (function (root, factory) {
   const lib = factory();
-  if (typeof module === 'object' && module.exports) module.exports = lib;
-  else root.CircuitLib = lib;
+  if (typeof module === 'object' && module.exports) {
+    module.exports = lib;
+    try { require('./parts-extra.js'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND' || !String(e.message).includes('parts-extra')) throw e; }
+  } else root.CircuitLib = lib;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const T = {};
@@ -524,5 +526,13 @@
     return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
   }
   const CATS = { boards: 'Boards', basic: 'Basics', input: 'Inputs', output: 'Outputs', display: 'Displays', sensor: 'Sensors' };
-  return { types: T, pinPos, xform, bbox, fmtOhm, CATS, LED_COLORS, DEFS };
+  /* drawing helpers for parts defined outside this file (see parts-extra.js) */
+  const H = { esc, txt, hole, femaleRow, pads, malePins, leg, smd, smdV, qfn, smdLed, io, screenText, FONT };
+  function define(type, spec) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(type)) throw new Error(`bad type id "${type}" (use lowercase-with-dashes)`);
+    if (T[type]) throw new Error(`type "${type}" already exists`);
+    def(type, spec);
+    return T[type];
+  }
+  return { types: T, pinPos, xform, bbox, fmtOhm, CATS, LED_COLORS, DEFS, define, H };
 });

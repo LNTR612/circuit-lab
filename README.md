@@ -15,6 +15,7 @@ Ask your agent something like *"How do I connect an OLED to my ESP32?"* and it b
   - a 5V signal into a 3.3V pin
   - a floating button input
   - …
+- **Any part you need**: if a module isn't in the library, the agent draws it from the real pinout and adds it.
 - **Working code** that you can simulate in the browser (Uno/Nano) and upload to a real board with `arduino-cli`.
 
 ## Features
@@ -22,7 +23,7 @@ Ask your agent something like *"How do I connect an OLED to my ESP32?"* and it b
 | | |
 |---|---|
 | **Editor** | Drag parts from the palette, wire pin to pin, add bend points, rotate, undo/redo, zoom/pan. Parts snap into breadboard holes. Changes autosave to `circuit.json`. |
-| **Parts** | Arduino Uno R3, Arduino Nano, ESP32 DevKit V1, half breadboard, LED, resistor (colour bands), push button, potentiometer, LDR, buzzer, SG90 servo, 5V relay module, SSD1306 OLED, 16x2 I2C LCD, DHT22, HC-SR04, 4x4 keypad |
+| **Parts** | Arduino Uno R3, Arduino Nano, ESP32 DevKit V1, half breadboard, LED, resistor (colour bands), push button, potentiometer, LDR, buzzer, SG90 servo, 5V relay module, SSD1306 OLED, 16x2 I2C LCD, DHT22, HC-SR04, MPU6050, 4x4 keypad. **Missing a part? The agent adds it for you**: it writes the part from the real pinout, validates it, and keeps it for future circuits. |
 | **Checker** | Builds the netlist (breadboard strips and rails included) and reports errors, warnings and tips, each with a fix |
 | **Simulation** | AVR emulation via [avr8js](https://github.com/wokwi/avr8js): LEDs, buttons, keypad, potentiometer, buzzer, relay, servo and Serial Monitor |
 | **Hardware** | Compile and upload with `arduino-cli`. Missing libraries are detected and named. |
@@ -76,6 +77,7 @@ python3 $L ports                           # list connected boards
 python3 $L upload my-project --port /dev/ttyUSB0
 python3 $L export my-project               # standalone circuit.html
 python3 $L list                            # available parts
+python3 $L part all                        # validate every part definition
 python3 $L pins esp32-devkit               # pins of a part
 ```
 
@@ -93,12 +95,17 @@ app/              browser editor (index.html, editor.js, style.css)
   components.js   SVG part library + pin definitions
   rules.js        netlist + electrical rule checker
   sim.js          AVR simulation
-  check.js        node CLI for the checker
+  parts-extra.js  extra parts (add new ones here)
+  check.js        node CLI for the checker + part validator
 tools/lab.py      local server + CLI (check, compile, upload, export)
 examples/         ready-made circuits
 ```
 
 The server binds to `127.0.0.1` only.
+
+## Contributing
+
+New parts, wiring checks and bug reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). New parts go in `app/parts-extra.js`.
 
 ## License
 

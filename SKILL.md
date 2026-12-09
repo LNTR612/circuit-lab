@@ -1,7 +1,7 @@
 ---
 name: circuit-lab
 license: MIT
-description: Design, draw, check, simulate and upload Arduino / ESP32 electronics circuits as a realistic Tinkercad-style breadboard diagram the user can edit in the browser. Use whenever the user wants to wire or connect a microcontroller (ESP32, Arduino Uno, Nano) to parts (OLED, LCD, LED, button, servo, relay, keypad, DHT22, HC-SR04, buzzer, potentiometer, breadboard), asks "how do I connect X to Y", wants a wiring diagram, a step-by-step build guide, to check a circuit for mistakes, simulate a sketch, or upload code with arduino-cli. Also triggers on Arabic requests such as كيف اشبك / وصل / توصيل / دائرة / مخطط / اردوينو / esp32 / شاشة / حساس / ارفع الكود.
+description: Design, draw, check, simulate and upload Arduino / ESP32 electronics circuits as a realistic Tinkercad-style breadboard diagram the user can edit in the browser. Use whenever the user wants to wire or connect a microcontroller (ESP32, Arduino Uno, Nano) to parts (OLED, LCD, LED, button, servo, relay, keypad, DHT22, HC-SR04, buzzer, potentiometer, breadboard), asks "how do I connect X to Y" (if a part is missing from the library, the skill adds it), wants a wiring diagram, a step-by-step build guide, to check a circuit for mistakes, simulate a sketch, or upload code with arduino-cli. Also triggers on Arabic requests such as كيف اشبك / وصل / توصيل / دائرة / مخطط / اردوينو / esp32 / شاشة / حساس / ارفع الكود.
 ---
 
 # circuit-lab
@@ -12,7 +12,8 @@ A circuit is one JSON file (`<project>/circuit.json`). The skill ships:
 |---|---|---|
 | Editor | `app/index.html` (+ `components.js`, `rules.js`, `sim.js`, `editor.js`) | Realistic drag-and-drop 2D canvas, wiring, build steps, issue panel, code editor, live AVR simulation |
 | Checker | `app/rules.js` (via `lab.py check`) | Netlist + electrical rules → errors / warnings / tips with fixes |
-| Helper | `tools/lab.py` | `new`, `serve`, `check`, `list`, `pins`, `compile`, `upload`, `ports`, `export` |
+| Helper | `tools/lab.py` | `new`, `serve`, `check`, `list`, `pins`, `part`, `compile`, `upload`, `ports`, `export` |
+| Extra parts | `app/parts-extra.js` | New parts you add go here (see "Adding a missing part") |
 | Examples | `examples/uno-button-led`, `examples/esp32-oled` | Copy these as templates |
 
 `L=<this skill's folder>/tools/lab.py` below (for example `~/.claude/skills/circuit-lab/tools/lab.py`, or wherever your agent installed it). Needs `python3`, `node`; compile, upload and sim need `arduino-cli` (with the board's core installed).
@@ -95,9 +96,27 @@ Basic: `breadboard`, `resistor`.
 Input: `button`, `potentiometer`, `ldr`, `keypad-4x4`.
 Output: `led`, `buzzer`, `servo`, `relay`.
 Display: `oled-ssd1306`, `lcd1602-i2c`.
-Sensor: `dht22`, `hc-sr04`.
+Sensor: `dht22`, `hc-sr04`, `mpu6050`.
 
-To add a part, add a `def('type', {...})` block in `app/components.js`. Follow the existing ones: realistic SVG in `draw(props, simState)`, pins on the 10 px lattice, and pin `role`s, which drive the checker:
+Plus any parts in `app/parts-extra.js` (for example `mpu6050`). Always run `python3 $L list` for the current list.
+
+## Adding a missing part (do it yourself)
+
+If the user's circuit needs a part that `list` doesn't have (MPU6050, NeoPixel, stepper driver, a different board…), **don't refuse and don't substitute silently. Add it**, then use it:
+
+1. **Get the real pinout.** Use the module's actual header order and pin names (from the datasheet or a breakout's silkscreen; search the web if you can). Note each pin's voltage range, I2C/PWM role, and whether its output is 5 V.
+2. **Write a `CL.define('type-id', {...})` block in `app/parts-extra.js`.** Never edit `components.js`. Copy the `mpu6050` block there as a template.
+   - `type-id`: lowercase-with-dashes. `cat`: boards, basic, input, output, display or sensor.
+   - Size it to the real module: 1 mm ≈ 4 px (10 px = 0.1″). Put header pins 10 px apart on one line, the way they sit on the real board, so the part fits breadboard holes.
+   - Give every pin the right `role` (table below). This is what lets the checker catch wiring mistakes on the new part: `vcc` with the true `vmin`/`vmax`, `gnd`, `sig` with `func: 'SDA'|'SCL'|'PWM'`, `dir`, `outV: 5` for 5 V outputs, `req: true` for pins that must be wired, `nc` for unused pins.
+   - Draw it realistically with `CL.H` helpers and the shared `cl-*` gradients: PCB colour, chips (`qfn`), SMD parts (`smd`), header (`malePins`), mounting holes (`hole`), labels (`txt`).
+   - New boards also need `board: true`, `logic` (3.3 or 5), `fqbn`, and `io` pins with `funcs`.
+3. **Validate**: `python3 $L part <type-id>`. It must print ✔. Fix every ERROR. It also writes `<type-id>-preview.svg` (pins circled in red): open it, or take a screenshot, and check that it looks like the real module and the pins sit on the header.
+4. **Run `python3 $L part all`** to confirm nothing else broke.
+5. **If the part needs a special rule** (for example "needs a 1000 µF capacitor" or "never drive from a GPIO"), add it in `app/rules.js` → `check()`, near the existing per-type rules.
+6. **Tell the user** that you added the part and that it lives in `app/parts-extra.js`, so it's available in future circuits too. If the module needs a library, add its header to `LIBS` in `tools/lab.py`.
+
+Pin roles:
 
 | Role | Meaning |
 |---|---|
@@ -105,10 +124,9 @@ To add a part, add a `def('type', {...})` block in `app/components.js`. Follow t
 | `gnd` (src for boards) | ground |
 | `io` (funcs, sim) | GPIO |
 | `vcc` (vmin/vmax) | module power input |
-| `sig` (func SDA/SCL/PWM, dir, outV, req) | module signal |
+| `sig` (func SDA/SCL/PWM, dir, outV, req, pullup) | module signal |
 | `pass` | passive lead |
-
-Then add any part-specific rule in `app/rules.js` → `check()`.
+| `nc` | not connected / unused |
 
 ## What the checker catches (codes)
 
