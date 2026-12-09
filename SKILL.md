@@ -14,7 +14,7 @@ A circuit is one JSON file (`<project>/circuit.json`). The skill ships:
 | Helper | `tools/lab.py` | `new`, `serve`, `check`, `list`, `pins`, `compile`, `upload`, `ports`, `export` |
 | Examples | `examples/uno-button-led`, `examples/esp32-oled` | Copy these as templates |
 
-`L=~/.claude/skills/circuit-lab/tools/lab.py` below. Needs `python3`, `node`; compile, upload and sim need `arduino-cli` (with the board's core installed).
+`L=<this skill's folder>/tools/lab.py` below (for example `~/.claude/skills/circuit-lab/tools/lab.py`, or wherever your agent installed it). Needs `python3`, `node`; compile, upload and sim need `arduino-cli` (with the board's core installed).
 
 ## Workflow
 
@@ -26,7 +26,7 @@ A circuit is one JSON file (`<project>/circuit.json`). The skill ships:
 6. **Write the sketch** into the `"code"` field and run `python3 $L compile <dir>`. If it reports `MISSING x.h → arduino-cli lib install "Name"`, tell the user which library is missing and install it once they agree. The same goes for a missing core (`arduino-cli core install esp32:esp32`).
 7. **Open the editor**: run `python3 $L serve <dir>` in the background. It prints `circuit-lab: http://127.0.0.1:PORT/`. The default port is 8977, and it moves up if that one is taken. Open that URL in the browser pane (`preview_start` with `url`) or give it to the user.
 8. **Explain in chat, step by step**: keep it short, one line per step that matches `steps[]`, and point them at the **Steps** panel and the ◀ ▶ buttons.
-9. **When the user edits the canvas**, the editor autosaves to `circuit.json`. To review their work, read that file and run `check`, then explain each issue in plain words with the fix. You may also edit `circuit.json` directly: the open editor reloads within ~2 s and shows "Claude updated the circuit".
+9. **When the user edits the canvas**, the editor autosaves to `circuit.json`. To review their work, read that file and run `check`, then explain each issue in plain words with the fix. You may also edit `circuit.json` directly: the open editor reloads within ~2 s and shows "Your agent updated the circuit".
 10. **Upload to hardware.** Run `python3 $L ports`, confirm the port with the user, then `python3 $L upload <dir> --port /dev/ttyUSB0`. The user can also use the **⬆ Upload** button. ESP32 that won't connect: hold **BOOT**. Linux "permission denied": the user is not in the `dialout` group (`uucp` on Arch).
 11. **To share**, run `python3 $L export <dir>`. It writes `circuit.html`, a single file that views and edits offline, with no compile, upload or sim.
 

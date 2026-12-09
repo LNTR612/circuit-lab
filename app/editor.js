@@ -119,7 +119,7 @@
   function renderSteps() {
     const el = $('#tab-steps'); const st = C.steps || [];
     let h = `<div class="row wrap"><button data-act="step-prev">◀ Back</button><button data-act="step-next" class="primary">Next ▶</button><button data-act="step-all">${stepIdx < 0 ? 'Build mode' : 'Show all'}</button></div>`;
-    if (!st.length) h += `<div class="lbl">No steps yet. Ask Claude to write them, or add your own here.</div>`;
+    if (!st.length) h += `<div class="lbl">No steps yet. Ask your AI agent to write them, or add your own here.</div>`;
     st.forEach((s, i) => { h += `<div class="step${i === stepIdx ? ' on' : ''}" data-step="${i}"><span class="n">${i + 1}</span><span class="t">${esc(s.title)}</span>${s.text ? `<div class="d">${md(s.text)}</div>` : ''}</div>`; });
     h += `<div class="row wrap"><button data-act="step-add">+ Step</button>${stepIdx >= 0 ? '<button data-act="step-assign">Assign selection to this step</button><button data-act="step-edit">Edit</button><button data-act="step-del">Delete step</button>' : ''}</div>`;
     el.innerHTML = h;
@@ -137,7 +137,7 @@
     const real = issues.filter(i => i.level !== 'info');
     if (!real.length) h += `<div class="ok">✔ No wiring problems found.</div>`;
     issues.forEach((is, i) => { h += `<div class="issue ${is.level}" data-issue="${i}"><span class="code">${esc(is.code)}</span><b>${icon[is.level]}</b> ${esc(is.msg)}<div class="fix">← ${esc(is.fix)}</div></div>`; });
-    h += `<div class="row wrap"><button data-act="copy-report">Copy report for Claude</button></div>`;
+    h += `<div class="row wrap"><button data-act="copy-report">Copy report for your agent</button></div>`;
     try {
       const conns = CR.describe(C);
       h += `<h4>Connections (${conns.length})</h4><ol class="conns">` + conns.map(l => `<li>${l.pins.map(esc).join(' ⟷ ')}</li>`).join('') + '</ol>';
@@ -388,7 +388,7 @@
       const r = await api('/api/mtime');
       if (r.mtime && lastMtime && r.mtime !== lastMtime) {
         lastMtime = r.mtime;
-        const d = await api('/api/circuit'); if (d && d.components) { pushHist(); C = normalize(d); $('#code').value = C.code || ''; changed({ noSave: true }); toast('Claude updated the circuit ✨'); }
+        const d = await api('/api/circuit'); if (d && d.components) { pushHist(); C = normalize(d); $('#code').value = C.code || ''; changed({ noSave: true }); toast('Your agent updated the circuit ✨'); }
       } else if (r.mtime && !lastMtime) lastMtime = r.mtime;
     } catch (e) { setServer(false); }
   }
@@ -409,7 +409,7 @@
     } catch (e) { /* ignore */ }
   }
   function reportMissing(r) {
-    if (r.missing && r.missing.length) for (const m of r.missing) log(`⚠ Missing library: ${m.header}${m.library ? `  →  install it: arduino-cli lib install "${m.library}"  (or ask Claude: install ${m.library})` : ''}`);
+    if (r.missing && r.missing.length) for (const m of r.missing) log(`⚠ Missing library: ${m.header}${m.library ? `  →  install it: arduino-cli lib install "${m.library}"  (or ask your agent to install it)` : ''}`);
   }
   async function compile() {
     showTab('code'); log(`⏳ Verifying (${C.board})…`, true);
@@ -431,7 +431,7 @@
     const bc = C.components.find(c => T[c.type] && T[c.type].board);
     if (!bc) { toast('Add a board first'); return; }
     if (T[bc.type].sim !== 'avr') { showTab('code'); log('ℹ Live simulation is available for Arduino Uno and Nano only.\nFor ESP32, press "✔ Verify" to check the code, then "⬆ Upload".', true); return; }
-    if (!SERVER) { showTab('code'); log('ℹ Simulation needs arduino-cli to compile the sketch. Start the server:\npython3 ~/.claude/skills/circuit-lab/tools/lab.py serve <project-folder>', true); return; }
+    if (!SERVER) { showTab('code'); log('ℹ Simulation needs arduino-cli to compile the sketch. Start the server:\npython3 <skill-folder>/tools/lab.py serve <project-folder>', true); return; }
     const errs = issues.filter(i => i.level === 'error');
     if (errs.length && !confirm(`There are ${errs.length} wiring error(s). Simulate anyway?`)) return;
     btn.textContent = '⏳ Compiling…'; btn.disabled = true;
@@ -555,7 +555,7 @@
       case 'straighten': { const w = sel && wireById(sel.id); if (w) { pushHist(); w.points = []; changed(); } return; }
       case 'copy-report': {
         const txt = `Circuit: ${C.title}\n` + issues.map(i => `[${i.level}] ${i.code}: ${i.msg} → ${i.fix}`).join('\n') + '\n\nConnections:\n' + CR.describe(C).map(l => '- ' + l.pins.join(' <-> ')).join('\n');
-        navigator.clipboard.writeText(txt).then(() => toast('Copied — paste it to Claude')); return;
+        navigator.clipboard.writeText(txt).then(() => toast('Copied — paste it to your agent')); return;
       }
     }
   }

@@ -1,8 +1,8 @@
-# Circuit Lab — a Claude skill for Arduino & ESP32 circuits
+# Circuit Lab — an AI agent skill for Arduino & ESP32 circuits
 
-Circuit Lab is a [Claude Code](https://claude.com/claude-code) skill. It lets Claude design, draw, check, simulate and upload microcontroller circuits. Claude draws each circuit as a realistic, Tinkercad-style breadboard diagram that you can edit in the browser.
+Circuit Lab is an [Agent Skill](https://agentskills.io/) (`SKILL.md` format). It works with any AI coding agent that supports skills, including Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode. Your agent uses it to design, draw, check, simulate and upload microcontroller circuits. Each circuit is drawn as a realistic, Tinkercad-style breadboard diagram that you can edit in the browser.
 
-Ask Claude something like *"How do I connect an OLED to my ESP32?"* and it builds the following for you:
+Ask your agent something like *"How do I connect an OLED to my ESP32?"* and it builds the following for you:
 
 - A **realistic wiring diagram**: real-looking boards, parts and colour-coded wires, so you can see exactly which wire goes where.
 - A **step-by-step build guide**: build mode highlights one step at a time.
@@ -28,9 +28,28 @@ Ask Claude something like *"How do I connect an OLED to my ESP32?"* and it build
 
 ## Install
 
+**Any agent**, with the [`skills`](https://www.npmjs.com/package/skills) installer:
+
 ```bash
-git clone git@github.com:LNTR612/circuit-lab.git ~/.claude/skills/circuit-lab
+npx skills add LNTR612/circuit-lab
 ```
+
+**Or manually:** clone the repo into your agent's skills folder.
+
+| Agent | Global skills folder |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| OpenAI Codex | `~/.codex/skills/` |
+| Cursor | `~/.cursor/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` |
+| Gemini CLI | `~/.gemini/skills/` |
+| OpenCode | `~/.config/opencode/skills/` |
+
+```bash
+git clone https://github.com/LNTR612/circuit-lab.git ~/.claude/skills/circuit-lab
+```
+
+(Replace `~/.claude/skills` with your agent's folder from the table.)
 
 Requirements:
 
@@ -43,10 +62,10 @@ arduino-cli core install arduino:avr
 arduino-cli core install esp32:esp32
 ```
 
-## Use it without Claude
+## Use it without an agent
 
 ```bash
-L=~/.claude/skills/circuit-lab/tools/lab.py
+L=~/.claude/skills/circuit-lab/tools/lab.py   # or your install path
 python3 $L new my-project --board uno      # start a project
 python3 $L serve my-project                # open the editor at http://127.0.0.1:8977/
 python3 $L check my-project                # run the wiring checker
@@ -67,7 +86,7 @@ python3 ~/.claude/skills/circuit-lab/tools/lab.py serve ~/.claude/skills/circuit
 ## Layout
 
 ```
-SKILL.md          instructions Claude follows
+SKILL.md          instructions the agent follows
 app/              browser editor (index.html, editor.js, style.css)
   components.js   SVG part library + pin definitions
   rules.js        netlist + electrical rule checker
